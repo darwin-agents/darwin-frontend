@@ -302,7 +302,15 @@ onMounted(() => {
   const zDist = props.organIndex === 2 ? 6.9 : props.organIndex === 4 ? 7.35 : 6.4
   camera.position.set(0, 0, zDist)
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  // No WebGL (hardware acceleration off, blocked, context limit): skip the
+  // decorative scene. Uncaught, this throw replaced the page with a 500.
+  let renderer: THREE.WebGLRenderer
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  }
+  catch {
+    return
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   mount.appendChild(renderer.domElement)
 
