@@ -102,7 +102,15 @@ onMounted(() => {
   const mobile = window.innerWidth < 768
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  // No WebGL (hardware acceleration off, blocked, context limit): skip the
+  // decorative scene. Uncaught, this throw replaced the page with a 500.
+  let renderer: THREE.WebGLRenderer
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  }
+  catch {
+    return
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
   mount.appendChild(renderer.domElement)
   const scene = new THREE.Scene()
